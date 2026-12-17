@@ -1,0 +1,6 @@
+@Ticketera.Api_HostAddress = http://localhost:5022
+
+GET {{Ticketera.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

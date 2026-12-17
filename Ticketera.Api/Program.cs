@@ -1,0 +1,25 @@
+﻿using Microsoft.EntityFrameworkCore;
+using Ticketera.Api.Data;
+using Ticketera.Api.Services;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddDbContext<TicketeraDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("Ticketera")));
+
+builder.Services.AddScoped<ICatalogoService, CatalogoService>();
+
+builder.Services.AddControllers();
+builder.Services.AddOpenApi();
+
+var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+}
+
+app.UseAuthorization();
+app.MapControllers();
+
+app.Run();
