@@ -8,6 +8,7 @@ builder.Services.AddDbContext<TicketeraDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("Ticketera")));
 
 builder.Services.AddScoped<ICatalogoService, CatalogoService>();
+builder.Services.AddScoped<ITicketService, TicketService>();
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
