@@ -14,4 +14,13 @@ public class TicketsController(ITicketService ticketService) : ControllerBase
         var id = await ticketService.CrearAsync(dto);
         return StatusCode(201, new { id });
     }
+
+   
+
+    [HttpGet]
+    public async Task<ActionResult<List<TicketResumenDto>>> Listar()
+    {
+        var tickets = await ticketService.ListarAsync();
+        return Ok(tickets);
+    }
 }

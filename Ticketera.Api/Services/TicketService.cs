@@ -42,4 +42,23 @@ public class TicketService(TicketeraDbContext db) : ITicketService
 
         return ticket.Id;
     }
+
+
+
+      public async Task<List<TicketResumenDto>> ListarAsync()
+    {
+        return await db.Tickets
+            .AsNoTracking()
+            .OrderByDescending(t => t.FechaCreacion)
+            .Select(t => new TicketResumenDto(
+                t.Id,
+                t.Titulo,
+                t.Tipo,
+                t.Area.Nombre,
+                t.Prioridad.Nombre,
+                t.Estado.Nombre,
+                t.Agente != null ? t.Agente.Nombre : null,
+                t.FechaCreacion))
+            .ToListAsync();
+    }
 }
