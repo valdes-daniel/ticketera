@@ -45,10 +45,25 @@ public class TicketService(TicketeraDbContext db) : ITicketService
 
 
 
-      public async Task<List<TicketResumenDto>> ListarAsync()
+      public async Task<List<TicketResumenDto>> ListarAsync(FiltroTicketsDto filtro)
     {
-        return await db.Tickets
-            .AsNoTracking()
+
+        var consulta = db.Tickets.AsNoTracking();
+
+        if (filtro.AreaId != null){
+            consulta = consulta.Where(t => t.AreaId == filtro.AreaId);
+        }
+
+        if (filtro.EstadoId != null){
+            consulta = consulta.Where(t => t.EstadoId == filtro.EstadoId);
+        }
+
+        if (filtro.PrioridadId != null){
+            consulta = consulta.Where(t => t.PrioridadId == filtro.PrioridadId);
+        }
+
+
+        return await consulta
             .OrderByDescending(t => t.FechaCreacion)
             .Select(t => new TicketResumenDto(
                 t.Id,

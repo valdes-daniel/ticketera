@@ -18,9 +18,9 @@ public class TicketsController(ITicketService ticketService) : ControllerBase
    
 
     [HttpGet]
-    public async Task<ActionResult<List<TicketResumenDto>>> Listar()
+    public async Task<ActionResult<List<TicketResumenDto>>> Listar([FromQuery]FiltroTicketsDto filtro)
     {
-        var tickets = await ticketService.ListarAsync();
+        var tickets = await ticketService.ListarAsync(filtro);
         return Ok(tickets);
     }
 }
