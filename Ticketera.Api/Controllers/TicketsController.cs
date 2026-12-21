@@ -23,4 +23,17 @@ public class TicketsController(ITicketService ticketService) : ControllerBase
         var tickets = await ticketService.ListarAsync(filtro);
         return Ok(tickets);
     }
+
+    [HttpGet("{id}")]
+    public async  Task<ActionResult<TicketDetalleDto>> Obtener(int id)
+    {
+        var ticket = await ticketService.ObtenerAsync(id);
+
+        if (ticket == null)
+        {
+            return NotFound();
+        }
+
+        return Ok(ticket);
+    }
 }

@@ -83,4 +83,28 @@ public class TicketService(TicketeraDbContext db) : ITicketService
 
              return new TicketsPaginaDto (tickets,total,filtro.Pagina,filtro.TamanoPagina);
     }
+
+
+
+      public async Task<TicketDetalleDto?> ObtenerAsync(int id)
+    {
+        return await db.Tickets
+            .AsNoTracking()
+            .Where(t => t.Id == id)
+            .Select(t => new TicketDetalleDto(
+                t.Id,
+                t.Titulo,
+                t.Tipo,
+                t.Area.Nombre,
+                t.Prioridad.Nombre,
+                t.Estado.Nombre,
+                t.Agente != null ? t.Agente.Nombre : null,
+                t.FechaCreacion,
+                t.Descripcion,
+                t.Solicitante.Nombre,
+                t.FechaPrimeraRespuesta,
+                t.FechaResolucion,
+                t.FechaCierre))
+            .FirstOrDefaultAsync();
+        }
 }
