@@ -4,6 +4,6 @@ namespace Ticketera.Api.Services;
 
 public interface ITicketService {
     Task<int> CrearAsync(CrearTicketDto dto);
-    Task<List<TicketResumenDto>> ListarAsync(FiltroTicketsDto filtro);
+    Task<TicketsPaginaDto> ListarAsync(FiltroTicketsDto filtro);
 }
  

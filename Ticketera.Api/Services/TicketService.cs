@@ -45,7 +45,7 @@ public class TicketService(TicketeraDbContext db) : ITicketService
 
 
 
-      public async Task<List<TicketResumenDto>> ListarAsync(FiltroTicketsDto filtro)
+      public async Task<TicketsPaginaDto> ListarAsync(FiltroTicketsDto filtro)
     {
 
         var consulta = db.Tickets.AsNoTracking();
@@ -62,9 +62,14 @@ public class TicketService(TicketeraDbContext db) : ITicketService
             consulta = consulta.Where(t => t.PrioridadId == filtro.PrioridadId);
         }
 
+        var total = await consulta.CountAsync();
 
-        return await consulta
+
+        var tickets = await consulta
             .OrderByDescending(t => t.FechaCreacion)
+            .ThenByDescending(t=> t.Id)
+            .Skip((filtro.Pagina -1) * filtro.TamanoPagina)
+            .Take(filtro.TamanoPagina)
             .Select(t => new TicketResumenDto(
                 t.Id,
                 t.Titulo,
@@ -75,5 +80,7 @@ public class TicketService(TicketeraDbContext db) : ITicketService
                 t.Agente != null ? t.Agente.Nombre : null,
                 t.FechaCreacion))
             .ToListAsync();
+
+             return new TicketsPaginaDto (tickets,total,filtro.Pagina,filtro.TamanoPagina);
     }
 }
