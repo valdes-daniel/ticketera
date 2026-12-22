@@ -11,6 +11,7 @@ builder.Services.AddDbContext<TicketeraDbContext>(options =>
 builder.Services.AddScoped<ICatalogoService, CatalogoService>();
 builder.Services.AddScoped<ITicketService, TicketService>();
 builder.Services.AddScoped<IUsuarioActual, UsuarioActualSimulado>();
+builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddExceptionHandler<ReglaNegocioExceptionHandler>();
 builder.Services.AddProblemDetails();

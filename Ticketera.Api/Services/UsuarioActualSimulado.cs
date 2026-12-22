@@ -1,8 +1,16 @@
 namespace Ticketera.Api.Services;
 
-public class UsuarioActualSimulado : IUsuarioActual{
+public class UsuarioActualSimulado(IHttpContextAccessor accessor) : IUsuarioActual
+{
 
-    public int Id => 5;
+    public int Id
+    {
+        get
+        {
+            var valor = accessor.HttpContext?.Request.Headers["X-Usuario-Id"].FirstOrDefault();
+            return int.TryParse(valor, out var id) ? id : 5;
+        }
+    }
 
 
 }
