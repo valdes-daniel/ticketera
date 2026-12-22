@@ -88,6 +88,8 @@ public class TicketService(TicketeraDbContext db) : ITicketService
 
       public async Task<TicketDetalleDto?> ObtenerAsync(int id)
     {
+        var ahora = DateTime.UtcNow;
+
         return await db.Tickets
             .AsNoTracking()
             .Where(t => t.Id == id)
@@ -104,7 +106,12 @@ public class TicketService(TicketeraDbContext db) : ITicketService
                 t.Solicitante.Nombre,
                 t.FechaPrimeraRespuesta,
                 t.FechaResolucion,
-                t.FechaCierre))
+                t.FechaCierre,
+                t.FechaCreacion.AddMinutes(t.Prioridad.SlaPrimeraRespuestaMin),
+                t.FechaCreacion.AddMinutes(t.Prioridad.SlaResolucionMin),
+                (t.FechaPrimeraRespuesta ?? ahora) > t.FechaCreacion.AddMinutes(t.Prioridad.SlaPrimeraRespuestaMin),
+                (t.FechaResolucion ?? ahora) > t.FechaCreacion.AddMinutes(t.Prioridad.SlaResolucionMin)
+                ))
             .FirstOrDefaultAsync();
         }
 }
