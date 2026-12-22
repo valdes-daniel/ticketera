@@ -6,7 +6,7 @@ using Ticketera.Api.Exceptions;
 
 namespace Ticketera.Api.Services;
 
-public class TicketService(TicketeraDbContext db) : ITicketService
+public class TicketService(TicketeraDbContext db, IUsuarioActual usuarioActual) : ITicketService
 {
     public async Task<int> CrearAsync(CrearTicketDto dto)
     {
@@ -33,7 +33,7 @@ public class TicketService(TicketeraDbContext db) : ITicketService
 
             // Lo que decide el servidor
             EstadoId = 1,        // Abierto
-            SolicitanteId = 5,   // fijo hasta tener login
+            SolicitanteId = usuarioActual.Id,   
             FechaCreacion = DateTime.UtcNow
         };
 
