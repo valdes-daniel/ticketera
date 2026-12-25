@@ -8,6 +8,15 @@ namespace Ticketera.Api.Services;
 
 public class TicketService(TicketeraDbContext db, IUsuarioActual usuarioActual) : ITicketService
 {
+
+    private static readonly Dictionary<int, int[]> Transiciones = new()
+    {
+        [2] = [3, 4],
+        [3] = [2],
+        [4] = [5, 2]
+
+    };
+
     public async Task<int> CrearAsync(CrearTicketDto dto)
     {
         var areaExiste = await db.Areas.AnyAsync(a => a.Id == dto.AreaId);
@@ -150,6 +159,51 @@ public class TicketService(TicketeraDbContext db, IUsuarioActual usuarioActual) 
             ticket.FechaPrimeraRespuesta = DateTime.UtcNow;
         }
 
+        await db.SaveChangesAsync();
+    }
+
+    public async Task CambiarEstadoAsync(int id, int estadoId)
+    {
+        var ticket = await db.Tickets.FirstOrDefaultAsync(t => t.Id == id);
+
+        if (ticket == null)
+        {
+            throw new NoEncontradoException("El ticket no existe");
+        }
+
+        var rol = await db.Usuarios.Where(u => u.Id == usuarioActual.Id).Select(u => u.Rol).FirstOrDefaultAsync();
+
+        if (rol != "Admin" && rol != "Agente")
+        {
+            throw new ReglaNegocioException("Solo un agente o admin pueden cambiar el estado.");
+        }
+
+
+        if (!Transiciones.TryGetValue(ticket.EstadoId, out var permitidos) || !permitidos.Contains(estadoId))
+        {
+            throw new ReglaNegocioException("No se puede cambiar el ticket de En Curso a Cerrado");
+        }
+
+        var estadoAnterior = ticket.EstadoId;
+
+        if (estadoId == 4)
+        {
+            ticket.FechaResolucion = DateTime.UtcNow;
+        }
+
+        if (estadoId == 5)
+        {
+            ticket.FechaCierre = DateTime.UtcNow;
+        }
+
+        if (estadoAnterior == 4 && estadoId == 2)
+        {
+            ticket.FechaResolucion = null;
+        }
+
+
+
+        ticket.EstadoId = estadoId;
         await db.SaveChangesAsync();
     }
 }

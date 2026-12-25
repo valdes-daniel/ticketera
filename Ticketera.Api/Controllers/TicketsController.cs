@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Identity.Client.NativeInterop;
+using Ticketera.Api.Data.Entities;
 using Ticketera.Api.Dtos;
 using Ticketera.Api.Services;
 
@@ -46,4 +48,13 @@ public class TicketsController(ITicketService ticketService) : ControllerBase
 
 
     }
+
+    [HttpPost("{id}/estado")]
+
+    public async Task<IActionResult> CambiarEstado(int id, CambiarEstadoDto dto)
+    {
+        await ticketService.CambiarEstadoAsync(id, dto.EstadoId);
+        return NoContent();
+    }
+
 }

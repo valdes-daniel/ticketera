@@ -9,5 +9,7 @@ public interface ITicketService
     Task<TicketDetalleDto?> ObtenerAsync(int id);
     Task TomarAsync(int id);
 
+    Task CambiarEstadoAsync(int id, int estadoId);
+
 
 }
