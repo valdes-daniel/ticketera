@@ -15,17 +15,17 @@ public class TicketsController(ITicketService ticketService) : ControllerBase
         return StatusCode(201, new { id });
     }
 
-   
+
 
     [HttpGet]
-    public async  Task<ActionResult<TicketsPaginaDto>> Listar([FromQuery]FiltroTicketsDto filtro)
+    public async Task<ActionResult<TicketsPaginaDto>> Listar([FromQuery] FiltroTicketsDto filtro)
     {
         var tickets = await ticketService.ListarAsync(filtro);
         return Ok(tickets);
     }
 
     [HttpGet("{id}")]
-    public async  Task<ActionResult<TicketDetalleDto>> Obtener(int id)
+    public async Task<ActionResult<TicketDetalleDto>> Obtener(int id)
     {
         var ticket = await ticketService.ObtenerAsync(id);
 
@@ -35,5 +35,15 @@ public class TicketsController(ITicketService ticketService) : ControllerBase
         }
 
         return Ok(ticket);
+    }
+
+    [HttpPost("{id}/tomar")]
+    public async Task<IActionResult> Tomar(int id)
+    {
+        await ticketService.TomarAsync(id);
+
+        return NoContent();
+
+
     }
 }

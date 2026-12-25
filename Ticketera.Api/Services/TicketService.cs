@@ -12,7 +12,8 @@ public class TicketService(TicketeraDbContext db, IUsuarioActual usuarioActual) 
     {
         var areaExiste = await db.Areas.AnyAsync(a => a.Id == dto.AreaId);
 
-        if(!areaExiste ){
+        if (!areaExiste)
+        {
             throw new ReglaNegocioException("El área no existe.");
         }
 
@@ -21,7 +22,7 @@ public class TicketService(TicketeraDbContext db, IUsuarioActual usuarioActual) 
         {
             throw new ReglaNegocioException("La prioridad no existe.");
         }
-        
+
         var ticket = new Ticket
         {
             // Lo que mandó el usuario
@@ -33,7 +34,7 @@ public class TicketService(TicketeraDbContext db, IUsuarioActual usuarioActual) 
 
             // Lo que decide el servidor
             EstadoId = 1,        // Abierto
-            SolicitanteId = usuarioActual.Id,   
+            SolicitanteId = usuarioActual.Id,
             FechaCreacion = DateTime.UtcNow
         };
 
@@ -45,20 +46,23 @@ public class TicketService(TicketeraDbContext db, IUsuarioActual usuarioActual) 
 
 
 
-      public async Task<TicketsPaginaDto> ListarAsync(FiltroTicketsDto filtro)
+    public async Task<TicketsPaginaDto> ListarAsync(FiltroTicketsDto filtro)
     {
 
         var consulta = db.Tickets.AsNoTracking();
 
-        if (filtro.AreaId != null){
+        if (filtro.AreaId != null)
+        {
             consulta = consulta.Where(t => t.AreaId == filtro.AreaId);
         }
 
-        if (filtro.EstadoId != null){
+        if (filtro.EstadoId != null)
+        {
             consulta = consulta.Where(t => t.EstadoId == filtro.EstadoId);
         }
 
-        if (filtro.PrioridadId != null){
+        if (filtro.PrioridadId != null)
+        {
             consulta = consulta.Where(t => t.PrioridadId == filtro.PrioridadId);
         }
 
@@ -67,8 +71,8 @@ public class TicketService(TicketeraDbContext db, IUsuarioActual usuarioActual) 
 
         var tickets = await consulta
             .OrderByDescending(t => t.FechaCreacion)
-            .ThenByDescending(t=> t.Id)
-            .Skip((filtro.Pagina -1) * filtro.TamanoPagina)
+            .ThenByDescending(t => t.Id)
+            .Skip((filtro.Pagina - 1) * filtro.TamanoPagina)
             .Take(filtro.TamanoPagina)
             .Select(t => new TicketResumenDto(
                 t.Id,
@@ -81,12 +85,12 @@ public class TicketService(TicketeraDbContext db, IUsuarioActual usuarioActual) 
                 t.FechaCreacion))
             .ToListAsync();
 
-             return new TicketsPaginaDto (tickets,total,filtro.Pagina,filtro.TamanoPagina);
+        return new TicketsPaginaDto(tickets, total, filtro.Pagina, filtro.TamanoPagina);
     }
 
 
 
-      public async Task<TicketDetalleDto?> ObtenerAsync(int id)
+    public async Task<TicketDetalleDto?> ObtenerAsync(int id)
     {
         var ahora = DateTime.UtcNow;
 
@@ -113,5 +117,39 @@ public class TicketService(TicketeraDbContext db, IUsuarioActual usuarioActual) 
                 (t.FechaResolucion ?? ahora) > t.FechaCreacion.AddMinutes(t.Prioridad.SlaResolucionMin)
                 ))
             .FirstOrDefaultAsync();
+    }
+
+    public async Task TomarAsync(int id)
+    {
+        var ticket = await db.Tickets.FirstOrDefaultAsync(t => t.Id == id);
+
+        if (ticket == null)
+        {
+            throw new NoEncontradoException("El Ticket No Existe");
         }
+
+
+        var rol = await db.Usuarios.Where(u => u.Id == usuarioActual.Id).Select(u => u.Rol).FirstOrDefaultAsync();
+
+        if (rol != "Admin" && rol != "Agente")
+        {
+            throw new ReglaNegocioException("Solo un agente o admin pueden tomar tickets");
+        }
+
+
+        if (ticket.EstadoId != 1)
+        {
+            throw new ReglaNegocioException("Solo se pueden tomar tickets abiertos.");
+        }
+
+        ticket.AgenteId = usuarioActual.Id;
+        ticket.EstadoId = 2;
+
+        if (ticket.FechaPrimeraRespuesta == null)
+        {
+            ticket.FechaPrimeraRespuesta = DateTime.UtcNow;
+        }
+
+        await db.SaveChangesAsync();
+    }
 }
