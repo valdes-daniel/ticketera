@@ -13,7 +13,7 @@ builder.Services.AddScoped<ITicketService, TicketService>();
 builder.Services.AddScoped<IUsuarioActual, UsuarioActualSimulado>();
 builder.Services.AddHttpContextAccessor();
 
-builder.Services.AddExceptionHandler<ReglaNegocioExceptionHandler>();
+builder.Services.AddExceptionHandler<ManejadorErrores>();
 builder.Services.AddProblemDetails();
 
 builder.Services.AddControllers();

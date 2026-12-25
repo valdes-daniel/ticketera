@@ -3,27 +3,34 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Ticketera.Api.Exceptions;
 
-public class ReglaNegocioExceptionHandler : IExceptionHandler
+public class ManejadorErrores : IExceptionHandler
 {
     public async ValueTask<bool> TryHandleAsync(
         HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
-        // 1. ¿No es mía? → que la maneje otro
-        if (exception is not ReglaNegocioException)
+
+        var (status, titulo) = exception switch
+        {
+            ReglaNegocioException => (400, "Regla de negocio no cumplida"),
+            NoEncontradoException => (404, "Recurso no encontrado"),
+            _ => (0, "")
+        };
+
+        if (status == 0)
         {
             return false;
         }
 
-        // 2. Es mía → respondo 400 con el mensaje
-        httpContext.Response.StatusCode = 400;
+        httpContext.Response.StatusCode = status;
 
         await httpContext.Response.WriteAsJsonAsync(new ProblemDetails
         {
-            Status = 400,
-            Title = "Regla de negocio no cumplida",
+            Status = status,
+            Title = titulo,
             Detail = exception.Message
         }, cancellationToken);
 
-        return true;   // "listo, lo manejé"
+        return true;
+
     }
 }

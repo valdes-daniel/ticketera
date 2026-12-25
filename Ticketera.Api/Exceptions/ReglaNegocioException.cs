@@ -1,3 +1,3 @@
-namespace Ticketera.Api.Exceptions; 
+namespace Ticketera.Api.Exceptions;
 
-public class ReglaNegocioException(string mensaje) : Exception(mensaje);    
+public class ReglaNegocioException(string mensaje) : Exception(mensaje);
